@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>待办事项 - 文具店风格</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper: #f5f0e6;
+            --paper-dark: #e8e0d0;
+            --ink: #2c2416;
+            --ink-light: #5c5040;
+            --accent-red: #c4442a;
+            --accent-blue: #3a5a7c;
+            --accent-green: #4a7c59;
+            --accent-yellow: #d4a84b;
+            --shadow: rgba(44, 36, 22, 0.15);
+            --shadow-deep: rgba(44, 36, 22, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: linear-gradient(135deg, #d4c5a9 0%, #c9b896 50%, #d4c5a9 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 28px,
+                    rgba(44, 36, 22, 0.03) 28px,
+                    rgba(44, 36, 22, 0.03) 29px
+                );
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .notebook {
+            background: var(--paper);
+            border-radius: 4px 16px 16px 4px;
+            box-shadow:
+                4px 8px 24px var(--shadow-deep),
+                -2px 0 0 #d4c5a9,
+                inset 2px 0 8px rgba(0,0,0,0.05);
+            padding: 40px 36px 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .notebook::before {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom,
+                transparent 0%,
+                #d4a84b55 5%,
+                #d4a84b55 95%,
+                transparent 100%
+            );
+        }
+
+        .binding-ring {
+            position: absolute;
+            left: 8px;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--ink-light);
+            border-radius: 50%;
+            background: linear-gradient(145deg, #c9b896, #b8a886);
+            box-shadow:
+                inset 1px 1px 2px rgba(255,255,255,0.4),
+                1px 2px 4px var(--shadow);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 36px;
+            position: relative;
+        }
+
+        .title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 3rem;
+            color: var(--ink);
+            letter-spacing: 0.1em;
+            text-shadow: 2px 2px 0 rgba(212, 168, 75, 0.3);
+            position: relative;
+            display: inline-block;
+        }
+
+        .title::after {
+            content: '✎';
+            position: absolute;
+            right: -40px;
+            top: -10px;
+            font-size: 1.8rem;
+            transform: rotate(-15deg);
+            opacity: 0.6;
+        }
+
+        .subtitle {
+            font-family: 'Caveat', cursive;
+            font-size: 1.2rem;
+            color: var(--ink-light);
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            align-items: flex-end;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 16px;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1rem;
+            border: 2px solid var(--ink-light);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.5);
+            color: var(--ink);
+            transition: all 0.3s ease;
+            box-shadow: inset 2px 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            background: rgba(255,255,255,0.8);
+            box-shadow:
+                inset 2px 2px 4px rgba(0,0,0,0.05),
+                0 0 0 3px rgba(58, 90, 124, 0.1);
+        }
+
+        .input-field::placeholder {
+            color: var(--ink-light);
+            opacity: 0.6;
+            font-style: italic;
+        }
+
+        .add-btn {
+            padding: 14px 28px;
+            font-family: 'Caveat', cursive;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--paper);
+            background: linear-gradient(145deg, var(--accent-red), #a83820);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow:
+                0 4px 8px var(--shadow),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .add-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 6px 16px var(--shadow-deep),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+
+        .add-btn:hover::before {
+            left: 100%;
+        }
+
+        .add-btn:active {
+            transform: translateY(0);
+            box-shadow:
+                0 2px 4px var(--shadow),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+
+        .priority-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .priority-label {
+            font-family: 'Caveat', cursive;
+            font-size: 1.1rem;
+            color: var(--ink-light);
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .priority-btn {
+            padding: 8px 18px;
+            font-family: 'Caveat', cursive;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 2px solid;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .priority-btn::after {
+            content: '●';
+            margin-left: 6px;
+            font-size: 0.7em;
+            opacity: 0.7;
+        }
+
+        .priority-btn.active {
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .priority-btn:hover:not(.active) {
+            transform: scale(1.05);
+        }
+
+        .priority-high {
+            color: var(--accent-red);
+            border-color: var(--accent-red);
+        }
+
+        .priority-high.active {
+            background: var(--accent-red);
+            box-shadow: 0 4px 12px rgba(196, 68, 42, 0.4);
+        }
+
+        .priority-medium {
+            color: var(--accent-yellow);
+            border-color: var(--accent-yellow);
+        }
+
+        .priority-medium.active {
+            background: var(--accent-yellow);
+            box-shadow: 0 4px 12px rgba(212, 168, 75, 0.4);
+        }
+
+        .priority-low {
+            color: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .priority-low.active {
+            background: var(--accent-green);
+            box-shadow: 0 4px 12px rgba(74, 124, 89, 0.4);
+        }
+
+        .todo-list {
+            list-style: none;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 10px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+            animation: slideIn 0.4s ease-out;
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .todo-item:hover {
+            background: rgba(255,255,255,0.9);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .todo-item.priority-high {
+            border-left-color: var(--accent-red);
+        }
+
+        .todo-item.priority-medium {
+            border-left-color: var(--accent-yellow);
+        }
+
+        .todo-item.priority-low {
+            border-left-color: var(--accent-green);
+        }
+
+        .todo-item.completed {
+            opacity: 0.6;
+            background: rgba(200, 195, 180, 0.4);
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            text-decoration-color: var(--ink-light);
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--ink-light);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            margin-top: 2px;
+            background: rgba(255,255,255,0.8);
+        }
+
+        .checkbox:hover {
+            border-color: var(--accent-blue);
+            transform: scale(1.1);
+        }
+
+        .checkbox.checked {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .todo-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .todo-text {
+            font-size: 1.05rem;
+            color: var(--ink);
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .todo-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .priority-tag {
+            font-family: 'Caveat', cursive;
+            font-size: 0.85rem;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .priority-tag.high {
+            background: rgba(196, 68, 42, 0.15);
+            color: var(--accent-red);
+        }
+
+        .priority-tag.medium {
+            background: rgba(212, 168, 75, 0.15);
+            color: #a88630;
+        }
+
+        .priority-tag.low {
+            background: rgba(74, 124, 89, 0.15);
+            color: var(--accent-green);
+        }
+
+        .timestamp {
+            font-family: 'Caveat', cursive;
+            font-size: 0.85rem;
+            color: var(--ink-light);
+            opacity: 0.7;
+        }
+
+        .delete-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .delete-btn:hover {
+            background: rgba(196, 68, 42, 0.15);
+        }
+
+        .delete-btn::before {
+            content: '✕';
+            font-size: 14px;
+            color: var(--accent-red);
+            font-weight: bold;
+        }
+
+        .todo-item:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--ink-light);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        .empty-state-text {
+            font-family: 'Caveat', cursive;
+            font-size: 1.4rem;
+            font-style: italic;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--ink-light);
+            opacity: 0.7;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Caveat', cursive;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .stat-label {
+            font-family: 'Caveat', cursive;
+            font-size: 0.95rem;
+            color: var(--ink-light);
+        }
+
+        .stamp {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            width: 60px;
+            height: 60px;
+            border: 3px solid var(--accent-red);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: rotate(-12deg);
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .stamp-text {
+            font-family: 'Caveat', cursive;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--accent-red);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .todo-item {
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .delete-animation {
+            animation: fadeOut 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(20px);
+                height: 0;
+                padding: 0;
+                margin: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .notebook {
+                padding: 30px 24px 40px;
+            }
+
+            .title {
+                font-size: 2.2rem;
+            }
+
+            .input-section {
+                flex-direction: column;
+            }
+
+            .add-btn {
+                width: 100%;
+            }
+
+            .priority-section {
+                justify-content: center;
+            }
+
+            .stats {
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="notebook">
+            <div class="stamp">
+                <span class="stamp-text">待办</span>
+            </div>
+
+            <div class="binding-ring" style="top: 40px;"></div>
+            <div class="binding-ring" style="top: 100px;"></div>
+            <div class="binding-ring" style="top: 160px;"></div>
+            <div class="binding-ring" style="top: 220px;"></div>
+            <div class="binding-ring" style="top: 280px;"></div>
+            <div class="binding-ring" style="top: 340px;"></div>
+            <div class="binding-ring" style="top: 400px;"></div>
+            <div class="binding-ring" style="top: 460px;"></div>
+
+            <div class="header">
+                <h1 class="title">待办事项</h1>
+                <p class="subtitle">今日事，今日毕</p>
+            </div>
+
+            <div class="input-section">
+                <div class="input-wrapper">
+                    <input type="text" class="input-field" id="todoInput" placeholder="记录新的任务..." maxlength="100">
+                </div>
+                <button class="add-btn" id="addBtn">添加</button>
+            </div>
+
+            <div class="priority-section">
+                <span class="priority-label">优先级:</span>
+                <button class="priority-btn priority-high active" data-priority="high">紧急</button>
+                <button class="priority-btn priority-medium" data-priority="medium">一般</button>
+                <button class="priority-btn priority-low" data-priority="low">不急</button>
+            </div>
+
+            <ul class="todo-list" id="todoList"></ul>
+
+            <div class="stats" id="stats" style="display: none;">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalCount">0</div>
+                    <div class="stat-label">总任务</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="completedCount">0</div>
+                    <div class="stat-label">已完成</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="remainingCount">0</div>
+                    <div class="stat-label">剩余</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPriority = 'high';
+        let todos = [];
+
+        const todoInput = document.getElementById('todoInput');
+        const addBtn = document.getElementById('addBtn');
+        const todoList = document.getElementById('todoList');
+        const priorityBtns = document.querySelectorAll('.priority-btn');
+        const statsEl = document.getElementById('stats');
+
+        // 优先级按钮切换
+        priorityBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                priorityBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentPriority = btn.dataset.priority;
+            });
+        });
+
+        // 添加待办事项
+        function addTodo() {
+            const text = todoInput.value.trim();
+            if (!text) return;
+
+            const todo = {
+                id: Date.now(),
+                text: text,
+                priority: currentPriority,
+                completed: false,
+                createdAt: new Date().toLocaleString('zh-CN', {
+                    month: 'numeric',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+            };
+
+            todos.unshift(todo);
+            renderTodos();
+            todoInput.value = '';
+            todoInput.focus();
+        }
+
+        addBtn.addEventListener('click', addTodo);
+        todoInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTodo();
+        });
+
+        // 切换完成状态
+        function toggleComplete(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                renderTodos();
+            }
+        }
+
+        // 删除待办事项
+        function deleteTodo(id) {
+            const item = document.querySelector(`[data-id="${id}"]`);
+            if (item) {
+                item.classList.add('delete-animation');
+                setTimeout(() => {
+                    todos = todos.filter(t => t.id !== id);
+                    renderTodos();
+                }, 300);
+            }
+        }
+
+        // 渲染待办列表
+        function renderTodos() {
+            if (todos.length === 0) {
+                todoList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <p class="empty-state-text">暂无任务，开始记录吧</p>
+                    </div>
+                `;
+                statsEl.style.display = 'none';
+                return;
+            }
+
+            todoList.innerHTML = todos.map(todo => `
+                <li class="todo-item priority-${todo.priority} ${todo.completed ? 'completed' : ''}" data-id="${todo.id}">
+                    <div class="checkbox ${todo.completed ? 'checked' : ''}" onclick="toggleComplete(${todo.id})"></div>
+                    <div class="todo-content">
+                        <div class="todo-text">${escapeHtml(todo.text)}</div>
+                        <div class="todo-meta">
+                            <span class="priority-tag ${todo.priority}">${
+                                todo.priority === 'high' ? '紧急' :
+                                todo.priority === 'medium' ? '一般' : '不急'
+                            }</span>
+                            <span class="timestamp">${todo.createdAt}</span>
+                        </div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTodo(${todo.id})"></button>
+                </li>
+            `).join('');
+
+            // 更新统计
+            const total = todos.length;
+            const completed = todos.filter(t => t.completed).length;
+            const remaining = total - completed;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('remainingCount').textContent = remaining;
+            statsEl.style.display = 'flex';
+        }
+
+        // HTML转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 初始化
+        renderTodos();
+    </script>
+</body>
+</html>
